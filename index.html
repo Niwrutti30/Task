@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Work Tracker - Secure Dashboard</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Supabase client-side JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Core Stylesheet -->
+    <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+    <!-- Secure Auth Container (Visible when logged out) -->
+    <div class="auth-overlay" id="authOverlay">
+        <div class="auth-card neumorphic-card">
+            <div class="auth-header">
+                <h2>TaskFlow Portal</h2>
+                <p>Register or log in to secure your tasks</p>
+            </div>
+            <form id="authForm">
+                <div class="form-group">
+                    <label for="authEmail">Email Address</label>
+                    <div class="neumorphic-input-wrapper">
+                        <input type="email" id="authEmail" placeholder="name@domain.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="authPassword">Password</label>
+                    <div class="neumorphic-input-wrapper">
+                        <input type="password" id="authPassword" placeholder="••••••••" required minlength="6">
+                    </div>
+                </div>
+                <div class="auth-message" id="authMessage" style="display: none;"></div>
+                <div class="auth-footer-buttons">
+                    <button type="button" class="btn btn-secondary neumorphic-btn" id="signUpBtn">Register</button>
+                    <button type="submit" class="btn btn-primary neumorphic-btn" id="signInBtn">Log In</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Container (Visible when logged in) -->
+    <div class="dashboard-wrapper" id="dashboardWrapper" style="display: none;">
+        <main class="dashboard-container">
+            <!-- Header Section -->
+            <header class="app-header">
+                <div class="header-left">
+                    <h1 class="header-title">Daily Work Tracker</h1>
+                    <p class="header-subtitle" id="currentDateDisplay">Loading today's date...</p>
+                </div>
+                <div class="header-actions">
+                    <div class="user-status-card neumorphic-inset">
+                        <i data-lucide="user"></i>
+                        <span id="userEmailDisplay">user@email.com</span>
+                    </div>
+                    <button class="btn btn-secondary neumorphic-btn btn-icon" id="openPasswordModalBtn" title="Change Password">
+                        <i data-lucide="key"></i>
+                    </button>
+                    <button class="btn btn-secondary neumorphic-btn btn-icon" id="logoutBtn" title="Log Out">
+                        <i data-lucide="log-out"></i>
+                    </button>
+                    <button class="btn btn-primary neumorphic-btn" id="openAddTaskModalBtn">
+                        <i data-lucide="plus"></i>
+                        <span>Add Task</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Date Filter Section -->
+            <section class="filter-section">
+                <div class="filter-card neumorphic-card">
+                    <div class="date-filters">
+                        <button class="filter-btn active" data-range="today">Today</button>
+                        <button class="filter-btn" data-range="week">This Week</button>
+                        <button class="filter-btn" data-range="month">This Month</button>
+                        <button class="filter-btn" data-range="custom">Custom Range</button>
+                    </div>
+                    
+                    <!-- Custom Date Picker Container -->
+                    <div class="custom-date-picker" id="customDatePickerContainer" style="display: none;">
+                        <div class="date-input-group">
+                            <label for="startDate">Start Date</label>
+                            <div class="input-with-icon neumorphic-input-wrapper">
+                                <i data-lucide="calendar"></i>
+                                <input type="date" id="startDate" name="startDate">
+                            </div>
+                        </div>
+                        <div class="date-input-group">
+                            <label for="endDate">End Date</label>
+                            <div class="input-with-icon neumorphic-input-wrapper">
+                                <i data-lucide="calendar"></i>
+                                <input type="date" id="endDate" name="endDate">
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary neumorphic-btn btn-sm" id="applyCustomDateBtn">Apply</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Summary Cards Grid -->
+            <section class="summary-grid">
+                <!-- Total Tasks -->
+                <div class="summary-card neumorphic-card">
+                    <div class="card-body">
+                        <div class="card-icon text-indigo">
+                            <i data-lucide="clipboard-list"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Total Tasks</h3>
+                            <p class="card-value" id="statTotalTasks">0</p>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="trend-text"><i data-lucide="sparkles" class="icon-inline"></i> Overall items logged</span>
+                    </div>
+                </div>
+
+                <!-- Completed Tasks -->
+                <div class="summary-card neumorphic-card border-hover-emerald">
+                    <div class="card-body">
+                        <div class="card-icon text-emerald">
+                            <i data-lucide="check-circle-2"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Completed</h3>
+                            <p class="card-value text-emerald" id="statCompletedTasks">0</p>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="trend-text" id="statCompletionRate">0% Completion rate</span>
+                    </div>
+                </div>
+
+                <!-- Pending Tasks -->
+                <div class="summary-card neumorphic-card border-hover-amber">
+                    <div class="card-body">
+                        <div class="card-icon text-amber">
+                            <i data-lucide="alert-circle"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Pending</h3>
+                            <p class="card-value text-amber" id="statPendingTasks">0</p>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="trend-text" id="statPendingRate">0% Pending rate</span>
+                    </div>
+                </div>
+
+                <!-- Total Time Spent -->
+                <div class="summary-card neumorphic-card">
+                    <div class="card-body">
+                        <div class="card-icon text-purple">
+                            <i data-lucide="clock"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Total Time</h3>
+                            <p class="card-value text-purple" id="statTotalTime">0h 0m</p>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="trend-text"><i data-lucide="hourglass" class="icon-inline"></i> Dynamic time sum</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-grid">
+                <!-- Bar Chart: Task Distribution -->
+                <div class="chart-card neumorphic-card">
+                    <div class="chart-header">
+                        <h2>Task Distribution by Type</h2>
+                        <div class="chart-legend-summary neumorphic-inset" id="typeDistributionSummary">
+                            <!-- Dynamically populated e.g., Email: 5 | SMS: 3 | Push: 2 -->
+                        </div>
+                    </div>
+                    <div class="chart-body-container">
+                        <canvas id="typeBarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Line Chart: Daily Task Activity -->
+                <div class="chart-card neumorphic-card">
+                    <div class="chart-header">
+                        <h2>Daily Task Activity</h2>
+                        <span class="chart-subtitle">Completed tasks per day</span>
+                    </div>
+                    <div class="chart-body-container">
+                        <canvas id="dailyTrendChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Task List / Table Section -->
+            <section class="task-table-section neumorphic-card">
+                <div class="table-header">
+                    <h2>Task Log</h2>
+                    <!-- Filters & Search Controls -->
+                    <div class="table-controls">
+                        <!-- Search Box -->
+                        <div class="search-box neumorphic-input-wrapper">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="taskSearchInput" placeholder="Search task name...">
+                        </div>
+                        <!-- Type Filter -->
+                        <div class="select-wrapper neumorphic-input-wrapper">
+                            <select id="typeFilter">
+                                <option value="all">All Types</option>
+                                <option value="Email">Email</option>
+                                <option value="SMS">SMS</option>
+                                <option value="Push">Push</option>
+                            </select>
+                        </div>
+                        <!-- Status Filter -->
+                        <div class="select-wrapper neumorphic-input-wrapper">
+                            <select id="statusFilter">
+                                <option value="all">All Status</option>
+                                <option value="Done">Done</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                        </div>
+                        <!-- Reset Button -->
+                        <button class="btn btn-secondary neumorphic-btn btn-icon" id="clearFiltersBtn" title="Clear Filters">
+                            <i data-lucide="refresh-cw"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Data Table Container -->
+                <div class="table-container neumorphic-inset">
+                    <table class="task-table" id="taskTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Task Name</th>
+                                <th>Type</th>
+                                <th>Time Taken</th>
+                                <th>Status</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="taskTableBody">
+                            <!-- Dynamically loaded rows -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <div class="empty-state-icon">
+                        <i data-lucide="inbox"></i>
+                    </div>
+                    <h3>No tasks found</h3>
+                    <p>Try refining your filters or add a new task to get started.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add / Edit Task Modal -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal-card neumorphic-card">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Task</h2>
+                <button class="close-modal-btn" id="closeModalBtn" aria-label="Close Modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="taskForm">
+                <!-- Hidden Task ID for Editing -->
+                <input type="hidden" id="taskId" name="taskId">
+
+                <div class="form-group">
+                    <label for="taskName">Task Name</label>
+                    <div class="neumorphic-input-wrapper">
+                        <input type="text" id="taskName" name="taskName" placeholder="e.g., Email Marketing Setup" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskDate">Date</label>
+                        <div class="input-with-icon neumorphic-input-wrapper">
+                            <i data-lucide="calendar"></i>
+                            <input type="date" id="taskDate" name="taskDate" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskType">Task Type</label>
+                        <div class="select-wrapper neumorphic-input-wrapper">
+                            <select id="taskType" name="taskType" required>
+                                <option value="" disabled selected>Select type</option>
+                                <option value="Email">Email</option>
+                                <option value="SMS">SMS</option>
+                                <option value="Push">Push</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Time Taken</label>
+                    <div class="time-inputs-container">
+                        <div class="time-input-subgroup neumorphic-input-wrapper">
+                            <input type="number" id="timeHours" name="timeHours" min="0" max="23" value="0" placeholder="0">
+                            <span>Hours</span>
+                        </div>
+                        <div class="time-input-subgroup neumorphic-input-wrapper">
+                            <input type="number" id="timeMinutes" name="timeMinutes" min="0" max="59" value="0" placeholder="0" required>
+                            <span>Minutes</span>
+                        </div>
+                    </div>
+                    <small class="form-help-text">Enter the hours and minutes spent on this task.</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <div class="status-options-group">
+                        <label class="status-option">
+                            <input type="radio" name="taskStatus" value="Done" checked>
+                            <span class="status-radio-card neumorphic-btn text-emerald">
+                                <i data-lucide="check-circle-2"></i>
+                                <span>Done</span>
+                            </span>
+                        </label>
+                        <label class="status-option">
+                            <input type="radio" name="taskStatus" value="Pending">
+                            <span class="status-radio-card neumorphic-btn text-amber">
+                                <i data-lucide="alert-circle"></i>
+                                <span>Pending</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary neumorphic-btn" id="cancelModalBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary neumorphic-btn" id="saveTaskBtn">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal-overlay" id="passwordModal">
+        <div class="modal-card neumorphic-card">
+            <div class="modal-header">
+                <h2>Change Password</h2>
+                <button class="close-modal-btn" id="closePasswordModalBtn" aria-label="Close Modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="passwordForm">
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <div class="neumorphic-input-wrapper">
+                        <input type="password" id="newPassword" placeholder="At least 6 characters" required minlength="6">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <div class="neumorphic-input-wrapper">
+                        <input type="password" id="confirmPassword" placeholder="Re-type new password" required minlength="6">
+                    </div>
+                </div>
+                <div class="auth-message" id="passwordMessage" style="display: none;"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary neumorphic-btn" id="cancelPasswordModalBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary neumorphic-btn" id="savePasswordBtn">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js?v=3"></script>
+</body>
+</html>

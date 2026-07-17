@@ -1,0 +1,999 @@
+/* ==========================================================================
+   DAILY WORK TRACKER - NEUMORPHIC LIGHT THEME (VANILLA CSS)
+   ========================================================================== */
+
+/* 1. Global Reset & variables */
+:root {
+    /* Color Palette - Soft Neumorphic Light Theme */
+    --bg-main: #eef2f7;
+    --card-bg: #eef2f7;
+    
+    /* Neumorphic Shadow Formulas */
+    --nm-outset: 8px 8px 16px #d1d9e6, -8px -8px 16px #ffffff;
+    --nm-outset-hover: 4px 4px 8px #d1d9e6, -4px -4px 8px #ffffff;
+    --nm-inset: inset 4px 4px 8px #d1d9e6, inset -4px -4px 8px #ffffff;
+    --nm-inset-hover: inset 2px 2px 4px #d1d9e6, inset -2px -2px 4px #ffffff;
+    
+    /* Text Colors */
+    --text-primary: #374151;   /* Charcoal/Dark gray */
+    --text-secondary: #4b5563; /* Medium gray */
+    --text-muted: #9ca3af;     /* Light gray */
+    
+    /* Color Accents */
+    --primary: #4f46e5;         /* Indigo */
+    --primary-light: #818cf8;
+    --primary-gradient: linear-gradient(135deg, #6366f1, #4f46e5);
+    
+    --emerald: #10b981;        /* Done status color */
+    --emerald-bg: rgba(16, 185, 129, 0.1);
+    
+    --amber: #f59e0b;          /* Pending status color */
+    --amber-bg: rgba(245, 158, 11, 0.1);
+    
+    --purple: #8b5cf6;         /* Time Taken label */
+    
+    /* Typography & Radius */
+    --font-sans: 'Inter', sans-serif;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 8px;
+    --transition-base: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.5;
+}
+
+/* Custom Scrollbar for clean aesthetics */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-main);
+}
+::-webkit-scrollbar-thumb {
+    background: #c3cbd6;
+    border-radius: 5px;
+    border: 2px solid var(--bg-main);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #aab4c4;
+}
+
+/* 2. Main Dashboard wrapper layout */
+.dashboard-wrapper {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: 40px 24px;
+}
+
+.dashboard-container {
+    width: 100%;
+    max-width: 1140px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+/* 3. Header Section */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-title {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    color: var(--text-primary);
+}
+
+.header-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+/* 4. Neumorphic Buttons & Elements */
+.neumorphic-card {
+    background-color: var(--card-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--nm-outset);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    transition: var(--transition-base);
+}
+
+.neumorphic-inset {
+    background-color: var(--card-bg);
+    box-shadow: var(--nm-inset);
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Neumorphic Button */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 10px 20px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    transition: var(--transition-base);
+    white-space: nowrap;
+    outline: none;
+}
+
+.neumorphic-btn {
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+    box-shadow: 4px 4px 8px #d1d9e6, -4px -4px 8px #ffffff;
+}
+
+.neumorphic-btn:hover {
+    box-shadow: 2px 2px 4px #d1d9e6, -2px -2px 4px #ffffff;
+    transform: translateY(1px);
+}
+
+.neumorphic-btn:active {
+    box-shadow: var(--nm-inset);
+    transform: translateY(1px);
+}
+
+.btn-primary.neumorphic-btn {
+    background: var(--primary-gradient);
+    color: #ffffff;
+    border: 1px solid transparent;
+    box-shadow: 4px 4px 10px rgba(79, 70, 229, 0.25), -4px -4px 10px #ffffff;
+}
+
+.btn-primary.neumorphic-btn:hover {
+    box-shadow: 2px 2px 6px rgba(79, 70, 229, 0.3), -2px -2px 6px #ffffff;
+}
+
+.btn-primary.neumorphic-btn:active {
+    background: var(--primary);
+    box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.2), -3px -3px 6px #ffffff;
+}
+
+.btn-secondary.neumorphic-btn {
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+}
+
+.btn-icon {
+    padding: 11px;
+    border-radius: var(--radius-md);
+}
+
+.btn-sm {
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    border-radius: var(--radius-sm);
+}
+
+/* 5. Date Filter Styles */
+.filter-card {
+    padding: 20px 24px;
+}
+
+.date-filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    background-color: var(--card-bg);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
+    padding: 10px 20px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.85rem;
+    box-shadow: 3px 3px 6px #d1d9e6, -3px -3px 6px #ffffff;
+    transition: var(--transition-base);
+    outline: none;
+}
+
+.filter-btn:hover {
+    color: var(--text-primary);
+    box-shadow: 1px 1px 3px #d1d9e6, -1px -1px 3px #ffffff;
+}
+
+.filter-btn.active {
+    box-shadow: var(--nm-inset);
+    color: var(--primary);
+    border-color: rgba(79, 70, 229, 0.15);
+    font-weight: 700;
+}
+
+/* Custom Datepicker Container slide down */
+.custom-date-picker {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px dashed #d1d9e6;
+    animation: slideDown 0.25s ease-out forwards;
+}
+
+.date-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.date-input-group label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding-left: 4px;
+}
+
+.neumorphic-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background-color: var(--card-bg);
+    box-shadow: var(--nm-inset);
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 2px;
+}
+
+.input-with-icon i {
+    position: absolute;
+    left: 14px;
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.neumorphic-input-wrapper input,
+.neumorphic-input-wrapper select {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 10px 14px;
+    width: 100%;
+}
+
+.input-with-icon input {
+    padding-left: 38px;
+}
+
+/* 6. Summary Cards Grid */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+}
+
+.summary-card {
+    padding: 24px;
+}
+
+.card-body {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.card-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--nm-outset);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.card-icon i {
+    width: 22px;
+    height: 22px;
+}
+
+/* Accent icons */
+.text-indigo { color: var(--primary); }
+.text-emerald { color: var(--emerald); }
+.text-amber { color: var(--amber); }
+.text-purple { color: var(--purple); }
+
+.card-info h3 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.card-value {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-top: 4px;
+    line-height: 1.1;
+}
+
+.card-footer {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px dashed #d1d9e6;
+}
+
+.trend-text {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+}
+
+.icon-inline {
+    width: 13px;
+    height: 13px;
+    margin-right: 4px;
+}
+
+/* 7. Charts Section Grid */
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+}
+
+.chart-card {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: 360px;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.chart-header h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.chart-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.chart-legend-summary {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    display: flex;
+    gap: 12px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.chart-body-container {
+    position: relative;
+    flex-grow: 1;
+    height: calc(100% - 50px);
+}
+
+/* 8. Task Table Section */
+.task-table-section {
+    padding: 28px;
+}
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.table-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.table-controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.search-box {
+    width: 220px;
+}
+
+.search-box input {
+    padding-left: 38px;
+    transition: var(--transition-base);
+}
+
+.search-box input:focus {
+    width: 260px;
+}
+
+.select-wrapper select {
+    padding-right: 28px;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.select-wrapper::after {
+    content: "▾";
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+/* Table layout inset card */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    padding: 10px;
+}
+
+.task-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9rem;
+}
+
+.task-table th {
+    color: var(--text-secondary);
+    font-weight: 700;
+    padding: 14px 18px;
+    border-bottom: 2px solid #d1d9e6;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.8px;
+}
+
+.task-table td {
+    padding: 16px 18px;
+    border-bottom: 1px solid rgba(209, 217, 230, 0.5);
+    color: var(--text-primary);
+    font-weight: 500;
+    vertical-align: middle;
+}
+
+.task-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Status Badges */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition-base);
+    border: 1px solid transparent;
+}
+
+.badge-done {
+    background-color: var(--emerald-bg);
+    color: var(--emerald);
+    border-color: rgba(16, 185, 129, 0.2);
+}
+
+.badge-done:hover {
+    background-color: rgba(16, 185, 129, 0.2);
+}
+
+.badge-pending {
+    background-color: var(--amber-bg);
+    color: var(--amber);
+    border-color: rgba(245, 158, 11, 0.2);
+}
+
+.badge-pending:hover {
+    background-color: rgba(245, 158, 11, 0.2);
+}
+
+.badge-type {
+    background-color: rgba(0, 0, 0, 0.04);
+    color: var(--text-secondary);
+}
+
+/* Table Row Actions */
+.action-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.action-btn {
+    background-color: var(--card-bg);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    box-shadow: 2px 2px 4px #d1d9e6, -2px -2px 4px #ffffff;
+    transition: var(--transition-base);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    outline: none;
+}
+
+.action-btn:hover {
+    box-shadow: 1px 1px 2px #d1d9e6, -1px -1px 2px #ffffff;
+}
+
+.action-btn:active {
+    box-shadow: inset 1px 1px 3px #d1d9e6, inset -1px -1px 3px #ffffff;
+}
+
+.action-btn-edit:hover { color: var(--primary); }
+.action-btn-delete:hover { color: #ef4444; }
+
+.action-btn i {
+    width: 14px;
+    height: 14px;
+}
+
+.text-right {
+    text-align: right;
+}
+
+/* Empty State */
+.empty-state {
+    padding: 48px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.empty-state-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    box-shadow: var(--nm-outset);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.empty-state-icon i {
+    width: 24px;
+    height: 24px;
+}
+
+.empty-state h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.empty-state p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    max-width: 320px;
+}
+
+/* 9. Modal Overlay & Cards */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(238, 242, 247, 0.85);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease-out;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 480px;
+    overflow: hidden;
+    transform: translateY(20px) scale(0.96);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    padding: 0;
+}
+
+.modal-overlay.active .modal-card {
+    transform: translateY(0) scale(1);
+}
+
+.modal-header {
+    padding: 22px 28px;
+    border-bottom: 1px dashed #d1d9e6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.close-modal-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    box-shadow: 2px 2px 4px #d1d9e6, -2px -2px 4px #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-base);
+}
+
+.close-modal-btn:hover {
+    box-shadow: 1px 1px 2px #d1d9e6, -1px -1px 2px #ffffff;
+    color: var(--text-primary);
+}
+
+.close-modal-btn i {
+    width: 16px;
+    height: 16px;
+}
+
+#taskForm {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form-group label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    padding-left: 4px;
+}
+
+/* Custom Hours/Minutes inline inputs */
+.time-inputs-container {
+    display: flex;
+    gap: 16px;
+}
+
+.time-input-subgroup {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    padding-right: 14px;
+}
+
+.time-input-subgroup input {
+    text-align: center;
+    font-weight: 700;
+    -moz-appearance: textfield;
+}
+
+.time-input-subgroup input::-webkit-outer-spin-button,
+.time-input-subgroup input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.time-input-subgroup span {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 700;
+}
+
+.form-help-text {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    padding-left: 4px;
+}
+
+/* Custom Status Selection Cards (Radio Buttons Replacement) */
+.status-options-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.status-option {
+    cursor: pointer;
+}
+
+.status-option input[type="radio"] {
+    display: none;
+}
+
+.status-radio-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.status-option input[type="radio"]:checked + .status-radio-card {
+    box-shadow: var(--nm-inset);
+}
+
+.status-radio-card i {
+    width: 16px;
+    height: 16px;
+}
+
+.modal-footer {
+    padding-top: 14px;
+    border-top: 1px dashed #d1d9e6;
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+}
+
+/* 10. Keyframe animations */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 11. Media Queries & Responsiveness */
+
+/* Multi-column grid wraps on medium viewports */
+@media (max-width: 1024px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    
+    .chart-card {
+        height: 330px;
+    }
+}
+
+/* Small screens (Phones) */
+@media (max-width: 768px) {
+    .dashboard-wrapper {
+        padding: 24px 16px;
+    }
+    
+    .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .header-actions {
+        width: 100%;
+    }
+    
+    .header-actions button {
+        width: 100%;
+    }
+    
+    .custom-date-picker {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .custom-date-picker button {
+        width: 100%;
+    }
+    
+    .table-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .table-controls {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .search-box {
+        width: 100%;
+    }
+    
+    .search-box input:focus {
+        width: 100%;
+    }
+    
+    .select-wrapper select {
+        width: 100%;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   SUPABASE AUTH & LOGIN NEW STYLES
+   ========================================================================== */
+
+/* Fullscreen Auth Overlay */
+.auth-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: var(--bg-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 24px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 36px 30px;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.auth-header h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text-primary);
+}
+
+.auth-header p {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    font-weight: 500;
+}
+
+/* Auth Message banners */
+.auth-message {
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-top: 8px;
+    text-align: center;
+}
+
+.auth-message.error {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.auth-message.success {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: var(--emerald);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.auth-footer-buttons {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.auth-footer-buttons button {
+    flex: 1;
+}
+
+/* User status card inside Dashboard Header */
+.user-status-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.user-status-card i {
+    width: 14px;
+    height: 14px;
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+.user-status-card span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
