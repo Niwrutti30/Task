@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS public.tasks (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE DEFAULT auth.uid(),
     name TEXT NOT NULL,
-    type TEXT NOT NULL CHECK (type IN ('SMS', 'Email', 'Push')),
+    type TEXT NOT NULL CHECK (type IN ('SMS', 'Email', 'Push', 'Discover Card')),
     time_taken INTEGER NOT NULL CHECK (time_taken > 0), -- Stored in minutes
     date DATE NOT NULL DEFAULT CURRENT_DATE,
     status TEXT NOT NULL CHECK (status IN ('Done', 'Pending')),
@@ -48,3 +48,11 @@ CREATE POLICY "Enable delete access for authenticated users"
     FOR DELETE 
     TO authenticated 
     USING (auth.uid() = user_id);
+
+-- ==========================================================================
+-- MIGRATION for EXISTING databases (safe: does NOT delete or change any data)
+-- Run this once in the Supabase SQL Editor to allow the 'Discover Card' type.
+-- ==========================================================================
+ALTER TABLE public.tasks DROP CONSTRAINT IF EXISTS tasks_type_check;
+ALTER TABLE public.tasks ADD CONSTRAINT tasks_type_check
+    CHECK (type IN ('SMS', 'Email', 'Push', 'Discover Card'));

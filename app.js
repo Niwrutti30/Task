@@ -125,6 +125,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const timeHoursInput = document.getElementById('timeHours');
     const timeMinutesInput = document.getElementById('timeMinutes');
 
+    // Export all tasks to Excel (.xlsx)
+    const exportTasksToExcel = () => {
+        if (typeof XLSX === 'undefined') {
+            alert('Excel library failed to load. Please check your internet connection and try again.');
+            return;
+        }
+        if (!tasks || tasks.length === 0) {
+            alert('There are no tasks to export.');
+            return;
+        }
+        const rows = [...tasks]
+            .sort((a, b) => new Date(b.date) - new Date(a.date))
+            .map(t => ({
+                'Date': t.date,
+                'Task Name': t.name,
+                'Type': t.type,
+                'Time Taken (minutes)': t.timeTaken,
+                'Time Taken': formatMinutesToHoursMinutes(t.timeTaken),
+                'Status': t.status
+            }));
+        const ws = XLSX.utils.json_to_sheet(rows);
+        ws['!cols'] = [{ wch: 12 }, { wch: 45 }, { wch: 16 }, { wch: 20 }, { wch: 14 }, { wch: 10 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Tasks');
+        const today = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `tasks_${today}.xlsx`);
+    };
+    const exportExcelBtn = document.getElementById('exportExcelBtn');
+    if (exportExcelBtn) exportExcelBtn.addEventListener('click', exportTasksToExcel);
+
     // Set today's date in header info
     const initHeaderDate = () => {
         const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
@@ -402,7 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 7. CHART CREATION (Chart.js Light Theme Configuration)
     // ----------------------------------------------------------------------
     const updateCharts = (filteredTasks) => {
-        const counts = { Email: 0, SMS: 0, Push: 0 };
+        const counts = { Email: 0, SMS: 0, Push: 0, 'Discover Card': 0 };
         filteredTasks.forEach(task => {
             if (counts[task.type] !== undefined) {
                 counts[task.type]++;
@@ -415,6 +445,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <span><strong>SMS:</strong> ${counts.SMS}</span>
             <span>|</span>
             <span><strong>Push:</strong> ${counts.Push}</span>
+            <span>|</span>
+            <span><strong>Discover Card:</strong> ${counts['Discover Card']}</span>
         `;
 
         renderTypeBarChart(counts);
@@ -426,26 +458,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const renderTypeBarChart = (counts) => {
         const ctx = document.getElementById('typeBarChart').getContext('2d');
         const data = {
-            labels: ['Email', 'SMS', 'Push'],
+            labels: ['Email', 'SMS', 'Push', 'Discover Card'],
             datasets: [{
                 label: 'Tasks Count',
-                data: [counts.Email, counts.SMS, counts.Push],
+                data: [counts.Email, counts.SMS, counts.Push, counts['Discover Card']],
                 backgroundColor: [
                     'rgba(99, 102, 241, 0.4)',
                     'rgba(16, 185, 129, 0.4)',
-                    'rgba(245, 158, 11, 0.4)'
+                    'rgba(245, 158, 11, 0.4)',
+                    'rgba(236, 72, 153, 0.4)'
                 ],
                 borderColor: [
                     '#6366f1',
                     '#10b981',
-                    '#f59e0b'
+                    '#f59e0b',
+                    '#ec4899'
                 ],
                 borderWidth: 2,
                 borderRadius: 8,
                 hoverBackgroundColor: [
                     'rgba(99, 102, 241, 0.65)',
                     'rgba(16, 185, 129, 0.65)',
-                    'rgba(245, 158, 11, 0.65)'
+                    'rgba(245, 158, 11, 0.65)',
+                    'rgba(236, 72, 153, 0.65)'
                 ],
             }]
         };
@@ -726,7 +761,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tr.innerHTML = `
                 <td><strong>${formatDisplayDate(task.date)}</strong></td>
                 <td><strong>${escapeHTML(task.name)}</strong></td>
-                <td><span class="badge badge-type">${task.type}</span></td>
+                <td><span class="badge badge-type">${escapeHTML(task.type)}</span></td>
                 <td>${formatMinutesToHoursMinutes(task.timeTaken)}</td>
                 <td>
                     <span class="badge ${badgeClass} status-toggle-badge" title="Click to toggle status">
